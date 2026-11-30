@@ -5,8 +5,6 @@ from collections import deque
 from pathlib import Path
 import core.config_loader as config_loader
 from core.simulation.simulation_runner import (
-    run_short_simulation,
-    run_long_simulation,
     reset_simulation,
     update_topology
 )
@@ -30,8 +28,7 @@ _active_configuration = None #configurazione attualmente usata dall'applicazione
 
 _operation_active = False #stato di attivazione di una qualunque operazione di simulazione
 _operation_kind = None #tipo di operazione di simulazione in esecuzione. Può assumere i seguenti valori "short_simulation" "long_simulation" "dataset_generation" "reset"
-_stop_event_long_simulation = None
-_stop_event_dataset_generation = None
+_stop_event=None
 
 
 
