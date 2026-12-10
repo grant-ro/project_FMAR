@@ -962,17 +962,18 @@ def generate_insight(
 
         action_values = []
 
-        for link_values in action.values():
-            color, duration = link_values
+        DIRECTIONS = ["E", "N", "O", "S"] 
+                
+        action_values = []
 
-            # Converti color in one-hot encoding
+        for direction in DIRECTIONS:
+            color = action[direction]
+
+            # Converti il colore in one-hot encoding
             one_hot_color = color_encoding[color]
 
-            # Inserisci separatamente i tre bit e la durata
-            action_values.extend([
-                *one_hot_color,
-                duration
-            ])
+            # Inserisci i tre bit nell'ordine geografico
+            action_values.extend(one_hot_color)  
 
         manipulated_parameters = {
             manipulated_parameters[i]["name"]: action_values[i]

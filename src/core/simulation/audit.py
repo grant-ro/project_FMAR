@@ -233,6 +233,10 @@ def audit_trust_evaluation (results, majority, node_id):
     #se attualmente esso è classificato come malevolo
     producer = _nodes_nature.get(node_id)
 
-    if producer["known"] == "malevolo":
-        _update_node_nature(node_id, _merit_score)
+    if majority == True:
+        if producer["known"] == "malevolo":
+            _update_node_nature(node_id, _merit_score)
+    
+    if majority == False:
+        _update_node_nature(node_id,  -_damage_score)
         
