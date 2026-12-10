@@ -7,7 +7,7 @@
 - [Struttura del codice sorgente](#Struttura-del-codice-sorgente)
 - [Come funziona FMAR](#Come-funziona-FMAR)
 - [Interfaccia grafica](#Interfaccia-grafica)
-- [Avvio applicazione](#Avvio-applicazione)
+- [Avvio applicazione in funzione della Reasoning Mode](####Avvio-applicazione-in-funzione-della-Reasoning-Mode)
 
 
 # Struttura del codice sorgente
@@ -360,6 +360,12 @@ All'interno del grafo, gli elementi della rete vengono rappresentati secondo le 
 - Nodi: rappresentati mediante elementi circolari, all'interno dei quali viene visualizzato il nome del nodo.
 - Collegamenti: rappresentati mediante frecce grigie orientate, che partono dal nodo sorgente e puntano verso il nodo destinazione.
 
+La rappresentazione grafica dei nodi utilizza inoltre una codifica visiva per facilitarne l'identificazione in relazione al ruolo che questi assumono nella short simulation:
+- Nodo benevolo: rappresentato con un riempimento verde.
+- Nodo malevolo: rappresentato con un riempimento rosso.
+- Nodo sorgente selezionato: evidenziato mediante un contorno blu e dimensioni maggiori rispetto agli altri nodi, in modo da renderne immediatamente riconoscibile il ruolo durante lo step di simulazione.
+
+
 ### Tooltip e informazioni dettagliate
 Il grafo mette a disposizione un sistema di tooltip interattivi, che permette di consultare informazioni aggiuntive sugli elementi della rete.
 
@@ -373,18 +379,301 @@ Le informazioni mostrate variano in funzione dell'elemento selezionato.
 Questa funzionalità consente di esplorare interattivamente la topologia, ottenendo informazioni dettagliate sui singoli elementi senza dover consultare direttamente i file di configurazione.
 
 ## 2. Short simulation
-L'applicazione è stata sviluppata con l'obiettivo di testare e valutare le potenzialità del prototipo FMAR, concentrandosi in particolare su tre aspetti fondamentali:
+L'applicazione consente di eseguire una simulazione completa del prototipo FMAR, procedendo passo dopo passo attraverso il pannello Short Simulation.
 
-- Capacità di risoluzione delle anomalie: valutazione dell'efficacia del prototipo nel risolvere situazioni critiche.
+Questa funzionalità è stata progettata per valutare le capacità del prototipo relativamente a tre aspetti fondamentali:
 
-- Rapidità di risposta: misurazione dei tempi necessari per elaborare una strategia di intervento a seguito del rilevamento di un'anomalia.
+- **Capacità di risoluzione delle anomalie**: valutazione dell'efficacia del prototipo nel risolvere situazioni critiche.
+- **Rapidità di risposta**: misurazione dei tempi necessari per elaborare una strategia di intervento a seguito del rilevamento di un'anomalia.
+- **Rilevamento e resistenza agli attacchi**: valutazione della capacità del sistema di identificare comportamenti malevoli e proteggere la rete da eventuali tentativi di compromissione.
 
-- Rilevamento e resistenza agli attacchi: valutazione della capacità del sistema di identificare comportamenti malevoli e proteggere la rete da eventuali tentativi di compromissione.
+### 2.1 Comandi disponibili
+Il pannello mette a disposizione due comandi principali.
 
-A tale scopo,l'applicazione dà a disposizione di effettuare una simulazione completa passo per passo, grazie al pannello short simualtion.
-Quest'ultimo permette alla prima esecuzione
+- **Avvia** 
+Il pulsante Avvia esegue un singolo step della simulazione, mantenendo tutti i progressi accumulati durante le esecuzioni precedenti.
+In particolare, vengono preservati:
+-La conoscenza locale acquisita dai singoli nodi.
+-La conoscenza distribuita accumulata nella DLT.
+-I progressi relativi all'identificazione dei nodi malevoli.
+-Gli aggiornamenti dei trust score dei nodi.
+
+**Selezione del nodo sorgente**: ad ogni step l'utente può selezionare, attraverso le opzioni del pannello Short Simulation, un diverso nodo sorgente, ovvero il nodo incaricato di affrontare l'anomalia che verrà generata all'avvio di tale step di simulazione. 
+
+Infatti, ogni step della simulazione si articola nelle seguenti fasi:
+1. **Generazione dell'anomalia** : viene utilizzato un modello di intelligenza artificiale per generare una nuova situazione anomala. In questo modo, a ogni step viene introdotto un contesto critico differente.
+
+2. **Risoluzione dell'anomalia**: il nodo sorgente avvia il proprio processo di ragionamento intelligente, cercando di individuare una strategia di intervento attraverso la conoscenza locale, quella distribuita o, se necessario, mediante l'intelligenza artificiale.
+
+3. **Validazione collaborativa**: l'insight eventualmente prodotto viene sottoposto al processo di validazione collaborativa, secondo i meccanismi descritti nella sezione dedicata al funzionamento del prototipo.
+
+4. **Aggiornamento della fiducia e della conoscenza**: al termine del processo vengono aggiornati i trust score del nodo sorgente e dei nodi che hanno partecipato alla validazione, in funzione dei comportamenti osservati e dell'esito finale, nonchè la conoscenza locale del nodo sorgente e la conoscenza distribuita.
+
+Durante l'esecuzione, è possibile seguire l'evoluzione dello step attraverso la sezione Log presente nell'interfaccia grafica.
+
+Per ottenere informazioni più dettagliate sull'esecuzione, è inoltre possibile consultare il file di log generato all'avvio dell'applicazione, disponibile nella directory: data/output/log
+
+- **Reset** 
+Il pulsante Reset consente di azzerare completamente lo stato della simulazione.
+A differenza del comando Avvia, che mantiene i progressi accumulati, il reset elimina le conoscenze acquisite, locali o distribuite, i progressi nell'identificazione dei nodi malevoli e gli aggiornamenti dei trust score, riportando la simulazione a una nuova condizione iniziale.
+
+### 2.2 Configurazione della Short Simulation
+Il pannello Short Simulation permette di configurare diversi aspetti della simulazione. Alcuni parametri devono essere necessariamente definiti alla prima esecuzione e non possono essere modificati durante le esecuzioni successive, se non effettuando un reset completo.
+
+- **Natura reale dei nodi**
+È importante distinguere tra:
+-Natura reale del nodo: definisce il comportamento effettivo del nodo durante la simulazione durante la generazione degli insight e la partecipazione alla validazione collaborativa.
+-Natura conosciuta dall'Audit: rappresenta la classificazione del nodo effettuata dall'Audit sulla base delle informazioni disponibili e dell'evoluzione del relativo trust score.
+
+Alla prima esecuzione è possibile definire la natura reale  di tutti i nodi presenti nella topologia, specificando quali siano benevoli e quali malevoli, e non può essere modificata successivamente. Per modificarla è necessario effettuare un reset completo e avviare una nuova simulazione.
+
+NOTA: Nel caso in cui la topologia venga modificata durante una simulazione già avviata, è comunque possibile configurare la natura dei nodi introdotti nella nuova topologia, purché non fossero presenti in quella utilizzata al primo avvio.
+
+La distinzione tra nodi nuovi e già esistenti viene effettuata sulla base del relativo identificativo (node_id nel file di configurazione della topologia). Di conseguenza, un nodo che mantiene lo stesso ID conserva la natura precedentemente assegnata.
+
+Inizialmente, l'Audit assume che tutti i nodi siano benevoli, indipendentemente dalla loro natura reale, e a seconda del loro comportamento nel corso di vari step della simulazione può rilevare che la natura reale di un nodo sia diversa da quanto assunto o conosciuto fino a quel momento
 
 
-# Avvio applicazione 
+- **Load knowledge**
+Alla prima esecuzione è possibile abilitare l'opzione Load Knowledge, disabilitata per impostazione predefinita.
 
+Quando attivata, permette di caricare una conoscenza iniziale preesistente, costituita da:
+- Una conoscenza locale distinta per ciascun nodo, coerente con i goal associati al nodo stesso.
+-Una conoscenza distribuita (DLT) inizializzata come unione delle conoscenze locali di tutti i nodi della rete.
+
+Questa funzionalità consente di avviare una simulazione dotata di conoscenza presistente, come se fossero avvenute esperienze pregresse, evitando di dover costruire da zero la conoscenza degli agenti.
+
+Risulta particolarmente utile per verificare il funzionamento dell'algoritmo e analizzare i tempi di risposta in presenza di conoscenza locale e distribuita già disponibile.
+
+- **Reasoning Mode**
+Alla prima esecuzione è possibile selezionare la modalità di ragionamento da utilizzare durante la simulazione, determinando quali modelli di intelligenza artificiale vengono impiegati per le diverse funzionalità del prototipo.
+
+Ogni modalità definisce quattro componenti:
+- **Scenario Generation Server**: utilizzato per generare l'anomalia che dà origine a ciascuno step della simulazione.
+- **Insight Generation Server**: utilizzato dal nodo sorgente per generare l'insight attraverso l'intelligenza artificiale.
+- **Insight Evaluation Server**: utilizzato dagli agenti riceventi per valutare la correttezza degli insight proposti.
+- **Audit Server**: utilizzato dall'Audit per generare una strategia alternativa quando l'insight prodotto dal nodo sorgente non viene approvata.
+
+È importante precisare che, trattandosi di un prototipo eseguito su un'unica macchina, non vengono effettivamente avviati server indipendenti per ciascun agente.
+
+In uno scenario reale, ogni nodo potrebbe essere eseguito su una macchina distinta, disponendo di un proprio server per la generazione e la valutazione degli insight, eventualmente specializzato sulle caratteristiche della zona di competenza. L'Audit opererebbe invece su un'infrastruttura separata, con capacità computazionali e di ragionamento superiori.
+
+Nell'attuale implementazione, il comportamento di tutti i nodi e tutte le tipologie di server vengono eseguiti sulla stessa macchina.
+
+Questa scelta non compromette significativamente l'attendibilità dei tempi di risposta relativi alla generazione degli scenari, alla produzione degli insight da parte del nodo sorgente e all'intervento dell'Audit, poiché queste operazioni non richiedono l'esecuzione di inferenze parallele.
+
+Diversamente, la validazione collaborativa coinvolge più agenti che dovrebbero operare parallelamente su macchine distinte in uno scenario reale, ma nell'attuale implementazione questi sono rappresentati da thread distinti che effettuano le proprie inferenze sul medesimo Insight Evaluation Server.
+
+Di conseguenza, i tempi di risposta della validazione collaborativa non sono completamente rappresentativi di uno scenario distribuito reale. D'altronde, non vengono neppure considerati i tempi di comunicazione necessari per trasmettere le informazioni tra nodi collocati su macchine geograficamente distinte.
+
+#### Modalità di ragionamento disponibili
+Nel corso dello sviluppo del prototipo sono state introdotte diverse modalità di ragionamento, con l'obiettivo di sperimentare differenti modelli di intelligenza artificiale e valutare il compromesso tra capacità di ragionamento, flessibilità e tempi di risposta.
+
+#### 1. Reasoning Mode: Dumb
+La modalità Dumb utilizza lo stesso modello SLM per tutte le funzionalità del prototipo.
+
+|Componente | Modello utilizzato |
+|---|---|
+|Scenario Generation| Llama 3.2 1B| 
+| Insight Generation|Llama 3.2 1B|
+|Insight Evaluation|Llama 3.2 1B|
+|Audit|Llama 3.2 1B|
+
+Il nome Dumb (letteralmente, "stupido") deriva dalle limitate capacità di ragionamento del modello utilizzato.
+
+Llama 3.2 1B offre tempi di risposta molto contenuti, ma presenta difficoltà nella generazione di risposte semanticamente corrette e, talvolta, anche nel rispetto del formato di output richiesto dall'applicazione.
+
+Questa modalità risulta comunque utile per effettuare test preliminari e valutare il comportamento del prototipo con modelli estremamente leggeri.
+
+
+#### 2. Reasoning Mode: Smart
+La modalità Smart utilizza un modello SLM più evoluto, basato su Qwen-Rete.
+
+|Componente | Modello utilizzato |
+|---|---|
+|Scenario Generation|Qwen-Rete | 
+| Insight Generation|Qwen-Rete|
+|Insight Evaluation|Qwen-Rete|
+|Audit|Qwen-Rete|
+
+Rispetto alla modalità Dumb, l'impiego di un modello da circa 4 miliardi di parametri comporta tempi di risposta maggiori, ma offre risultati significativamente migliori sia dal punto di vista della correttezza del formato sia, soprattutto, della qualità semantica delle risposte.
+
+Questa modalità rappresenta un'importante dimostrazione delle capacità del prototipo: il modello è in grado di interpretare una situazione anomala e produrre strategie di intervento coerenti con il problema da risolvere.
+
+La principale criticità emersa riguarda quindi i tempi di risposta, che costituiscono uno degli aspetti da ottimizzare nelle successive fasi di sviluppo.
+
+#### 3. Reasoning Mode: traffic_SLM
+Per migliorare le prestazioni senza rinunciare alle capacità di ragionamento della modalità Smart, è stata introdotta una soluzione basata sulla specializzazione di un modello SLM mediante un adapter LoRA.
+
+A differenza delle modalità precedenti, questa soluzione prevede l'utilizzo di un modello addestrato per affrontare uno specifico dominio applicativo.
+
+In particolare, la sperimentazione è stata progressivamente spostata dal contesto delle telecomunicazioni a quello delle reti stradali.
+I due domini presentano infatti meccanismi e problematiche analoghe, pur differendo nei parametri che descrivono il sistema:
+- Nelle reti di telecomunicazioni, un nodo rappresenta un'antenna e il traffico è costituito dalla trasmissione di pacchetti.
+-Nelle reti stradali, un nodo rappresenta un impianto semaforico associato a un incrocio e il traffico è costituito dalla circolazione dei veicoli.
+
+Il passaggio al dominio stradale ha permesso di semplificare la validazione delle capacità di ragionamento del modello specializzato, grazie a un contesto più facilmente interpretabile e a parametri più immediati da comprendere.
+
+La modalità traffic_SLM utilizza la seguente configurazione:
+|Componente | Modello utilizzato |
+|---|---|
+|Scenario Generation|Qwen-Rete | 
+| Insight Generation| Llama-Traffic|
+|Insight Evaluation| Llama-Traffic|
+|Audit|Qwen-Rete|
+
+Come si può osservare, l'addestramento del modello specializzato è stato finalizzato esclusivamente ai compiti di generazione e valutazione degli insight.Llama-Traffic è in grado di generare sia insight benevoli sia insight malevoli, caratteristica fondamentale per testare il comportamento del prototipo in presenza di nodi compromessi.
+
+L'Audit continua invece a utilizzare Qwen-Rete, mantenendo un modello con capacità di ragionamento superiori per la gestione delle situazioni che richiedono un intervento gerarchico.
+
+#### Nota sulla flessibilità dei parametrié
+Le modalità Dumb e Smart presentano una caratteristica importante: consentono di sperimentare rapidamente differenti configurazioni dei simulation_parameters, senza richiedere un addestramento specifico del modello per ogni configurazione.
+(vedi [README](data/README.md) per la configurabilità dei simulation_parameters)
+
+Questo permette di effettuare test per individuare:
+- Quali parametri debbano essere considerati nella descrizione del contesto, ovvero i measured_parameters.
+- Quali parametri debbano essere modificabili dall'agente per risolvere le anomalie, ovvero i manipulated_parameters.
+
+Le modalità successive, basate su modelli specializzati o agenti DQN, richiedono invece che i parametri della simulazione siano stati definiti e fissati durante la fase di addestramento.
+
+Si perde quindi parte della flessibilità sperimentale, ma si ottengono prestazioni migliori in termini di tempi di risposta.
+
+Con Llama-Traffic, infatti, i tempi di risposta tornano a essere comparabili a quelli di Llama 3.2 1B, mantenendo capacità di ragionamento nettamente superiori e paragonabili a quelle osservate con Qwen-Rete.
+
+#### 4. Reasoning Mode: traffic-balancing, avoid-congestion-only, waiting-oriented, throughput-oriented, create-congestion
+L'ultimo passaggio evolutivo della sperimentazione ha previsto l'abbandono degli SLM per la generazione delle insight, introducendo modelli addestrati direttamente mediante tecniche di Deep Reinforcement Learning.
+Sono stati sviluppati gli agenti DQN (Deep Q-Network), ciascuno specializzato nel perseguimento di uno specifico obiettivo.
+
+Anche in questo caso, il dominio applicativo di riferimento è quello delle reti stradali, sia per la maggiore immediatezza dei parametri utilizzati sia per la disponibilità di un ambiente di simulazione dedicato, necessario per effettuare concretamente l'addestramento mediante Reinforcement Learning (SUMO).
+Per ulteriori informazioni sull'addestramento degli agenti DQN, si rimanda al progetto project_DQN.
+
+In queste modalità, la generazione degli scenari, la valutazione degli insight e l'intervento dell'Audit continuano a essere affidati a Qwen-Rete. La generazione degli insight viene invece delegata all'agente DQN selezionato.
+
+La configurazione è la seguente:
+|Componente | Modello utilizzato |
+|---|---|
+|Scenario Generation|Qwen-Rete | 
+| Insight Generation| Agente DQN selezionato|
+|Insight Evaluation| Qwen-Rete |
+|Audit|Qwen-Rete|
+
+Sono disponibili cinque modalità, ciascuna caratterizzata da uno specifico obiettivo di addestramento e quindi meccanismo di reward. Ciascun agente DQN produce comportamenti coerenti con il proprio obiettivo di addestramento, che può essere benevolo o malevolo in funzione del goal perseguito.
+
+- **Avoid-congestion-only**:L'agente mira esclusivamente a prevenire la formazione di congestioni.
+
+- **Waiting-oriented**:L'obiettivo dell'agente è ridurre i tempi medi di attesa dei veicoli, considerando complessivamente tutte le direzioni.
+
+- **Throughput-oriented**:L'agente mira a massimizzare il numero complessivo di veicoli che riescono a transitare, indipendentemente dalla direzione di provenienza.
+
+- **Traffic-balancing**: L'agente è stato addestrato con l'obiettivo di bilanciare il traffico tra tutte le direzioni, distribuendo in maniera equilibrata il flusso dei veicoli.
+
+- **Create-congestion**: Questo agente è stato sviluppato per completezza sperimentale e per verificare il comportamento del prototipo in presenza di insight deliberatamente malevoli. Il suo obiettivo è infatti provocare la formazione di congestione, consentendo di testare i meccanismi di validazione collaborativa e identificazione dei nodi malevolI.
+
+#### Avvio applicazione in funzione della Reasoning Mode
+Prima di avviare l'applicazione è necessario avviare i server richiesti dalla modalità di ragionamento che si intende selezionare e testare. Ciò è particolarmente rilevante a causa della presenza di SLM, che vanno avviati su server locali, rimangono in ascolto su specifiche porte locali e attendono le richieste provenienti dall'applicazione.
+
+Per conoscere i server da avviare in funzione della Reasoning Mode da testare, fare riferimento alla tabella di configurazione corrispondente.
+Per le istruzioni relative all'avvio dei server necessari rivedere il README principale (vedi [README](README.md))
+
+**Nota sugli agenti DQN**:
+I modelli DQN sono salvati come file .pth all'interno della directory models. Questi file contengono i parametri addestrati della rete neurale.
+Quando viene selezionata una modalità associata a un agente DQN, i relativi parametri vengono caricati direttamente dal file all'interno di un'apposita classe Python, che si occupa di gestire l'agente e produrre le azioni previste.
+
+Quindi, a differenza degli SLM, gli agenti DQN non vengono eseguiti attraverso server esterni e non richiedono l'apertura di porte o l'attesa di connessioni.
+
+#### Struttura dell'insight in funzione della Reasoning Mode
+Il prototipo prevede una struttura standardizzata per rappresentare sia le situazioni anomale generate durante la simulazione sia gli insight prodotti dagli agenti per risolverle.
+
+La struttura dei dati varia parzialmente in funzione della modalità di ragionamento selezionata, in particolare per quanto riguarda le informazioni descrittive associate agli scenari e agli insight.
+
+- **Struttura della situazione anomala** 
+Una situazione anomala, generata mediante un modello di intelligenza artificiale, comprende due elementi:
+- Descrizione dell'anomalia: una rappresentazione discorsiva della situazione critica che si è verificata.
+- Measured parameters: un dizionario contenente, per ciascun parametro osservato (measured_parameters), il relativo valore numerico che caratterizza l'anomalia.
+
+- **Struttura dell'insight**
+L'insight prodotto dall'agente è costituito da tre campi:
+- manipulated_parameters: un dizionario contenente, per ciascun parametro modificabile, il valore proposto dall'agente. L'insieme di questi valori definisce concretamente il comportamento di risposta suggerito dall'agente.
+- behavior: una descrizione discorsiva del comportamento che l'agente intende adottare per risolvere l'anomalia.
+- confidence: un valore intero compreso tra 0 e 100, che rappresenta il livello di confidenza dell'agente rispetto alla soluzione proposta.
+
+Questa struttura è stata introdotta principalmente in funzione dell'approccio iniziale basato sugli Small Language Model (SLM).
+In particolare, la presenza di informazioni descrittive aggiuntive risponde a due esigenze:
+- Interpretazione dello scenario: la descrizione discorsiva dell'anomalia permette al modello di comprendere meglio il contesto operativo e interpretare i valori numerici associati ai measured_parameters.
+- Valutazione dell'insight: la descrizione discorsiva dell'anomalia, la descrizione del behavior e il valore di confidence forniscono agli SLM informazioni aggiuntive per interpretare la proposta dell'agente e valutarne la coerenza.
+
+È importante precisare che la validazione effettuata da SLM non si basa esclusivamente sulle informazioni descrittive. Gli insight malevoli sono stati infatti progettati per presentare valori errati nei manipulated_parameters, accompagnati da un valore di confidence elevato e da una descrizione del behavior che dichiari un comportamento benevolo, completamente diverso da quello effettivamente rappresentato dai parametri proposti.
+
+Nonostante questa discrepanza intenzionale, gli SLM si sono dimostrati capaci di riconoscere e segnalare correttamente gli insight benevoli e quelli malevoli, confrontando le informazioni disponibili e individuando le incoerenze tra il comportamento dichiarato e quello concretamente proposto.
+
+
+La struttura ottimale dei dati varia però  in funzione della modalità di ragionamento selezionata: con l'evoluzione del prototipo e l'introduzione degli agenti basati su Deep Reinforcement Learning (DQN), è emerso che alcune delle informazioni previste nella struttura originaria non sono più necessarie.
+
+In particolare, la descrizione discorsiva della situazione anomala, il campo behavior e il valore di confidence costituiscono informazioni aggiuntive che non contribuiscono direttamente al processo decisionale dell'agente DQN. La loro produzione comporterebbe quindi un inutile overhead, incidendo negativamente sui tempi di risposta.
+
+Per mantenere la compatibilità con la struttura complessiva del prototipo, anche gli agenti DQN continuano tuttavia a produrre i campi behavior e confidence, secondo le seguenti modalità:
+- behavior: contiene una stringa costante, non effettivamente descrittiva  del comportamento specifico adottato dall'agente.
+- confidence: assume un valore costante pari a 75.
+
+In questo modo viene preservata la struttura standard dell'insight, pur evitando di richiedere all'agente DQN la generazione di informazioni descrittive che non risultano necessarie per il suo funzionamento.
+
+
+## 3. Dataset Generation 
+Il pannello Dataset Generation consente di generare dataset destinati all'addestramento di modelli SLM mediante adapter LoRA (Low-Rank Adaptation).
+
+Questa funzionalità è stata utilizzata in particolare durante lo sviluppo di Llama-Traffic: attraverso di essa sono stati generati i dataset impiegati per addestrare Llama 3.2 1B e ottenere il relativo adapter LoRA specializzato nel dominio delle reti stradali.
+
+La funzionalità è tuttavia pensata per essere riutilizzata anche in altri contesti applicativi. Consente infatti di generare dataset utili a chi desidera specializzare un modello SLM su un dominio differente e/o sperimentare diverse configurazioni dei parametri di simulazione, modificando cioè i measured_parameters e i manipulated_parameters.
+
+**Configurazione preliminare**:
+Prima di avviare la generazione del dataset è necessario definire la configurazione della simulazione. In particolare, occorre specificare:
+-Parametri di simulazione: nel file data/input/config/simulation_parameters.json devono essere definiti i parametri rispetto ai quali si desidera specializzare il modello, inclusi i measured_parameters e i manipulated_parameters.
+-Goals della rete: nel file data/input/config/topology.json devono essere configurati gli obiettivi associati alla rete. La generazione del dataset utilizza infatti anche queste informazioni per produrre gli insight.
+
+È quindi importante decidere in maniera definitiva sia i parametri di simulazione sia i goal della rete prima di avviare la generazione del dataset.
+
+**Procedura di generazione**:
+La generazione del dataset utilizza la modalità di ragionamento Smart e richiede pertanto la disponibilità del server Qwen-Rete.
+Prima di procedere, è necessario avviare il server secondo le istruzioni riportate nel README principale.
+
+Una volta verificata la disponibilità del server, la procedura è la seguente:
+1. Avviare l'applicazione.
+2. Accedere al pannello Dataset Generation e rremere il pulsante Avvia per iniziare la generazione.
+3. Monitorare, attraverso il pannello Event Log dell'interfaccia grafica, il numero di campioni prodotti durante l'esecuzione.
+4. Premere il pulsante Arresta per interrompere e terminare la generazione del dataset.
+
+**Modalità di costruzione del dataset**:
+La generazione dei campioni avviene nel seguente modo:
+1. viene generata una singola situazione anomala, che rappresenta il contesto critico di partenza, mediante Qwen-Rete 
+2. A partire da tale situazione critica, vengono prodotte due insight (anch'esse generate mediante Qwen-Rete):
+- un insight benevolo, rispetto a un goal selezionato casualmente tra quelli disponibili nella rete.
+- un insight malevolo.
+Questa modalità di generazione garantisce un dataset bilanciato rispetto alle due classi di insight.
+3. Riprendi da 1.
+
+**Struttura dei campioni generati**:
+Ogni campione prodotto dalla funzionalità è rappresentato da un dizionario contenente i seguenti campi:
+
+|Campo | Descrizione |
+|---|---|
+|kind| Natura dell'insight, che può assumere il valore benevolo oppure malevolo. | 
+|goal| Descrizione del goal rispetto al quale è stato generata l'insight.|
+|goal_id| Identificativo del goal rispetto al quale è stato generata l'insight. |
+|scenario|Descrizione discorsiva della situazione anomala di partenza.|
+|measured_parameters |Dizionario contenente i valori dei parametri osservati che caratterizzano il contesto dell'anomalia. |
+|manipulated_parameters |Dizionario contenente i valori dei parametri modificabili proposti dall'agente, che definiscono concretamente il comportamento di risposta. |
+|behavior |Descrizione discorsiva del comportamento proposto. |
+|confidence |Livello di confidenza dell'agente rispetto alla risposta prodotta. |
+
+**Dal dataset generato al dataset di training**:
+Il dataset prodotto mediante questa funzionalità non è direttamente pronto per l'addestramento dell'adapter LoRA.
+
+I campioni generati costituiscono infatti un dataset grezzo, che deve essere successivamente trasformato in un dataset completo, organizzato nel formato di input e output atteso dal modello durante l'inferenza.
+
+Questa trasformazione dipende inoltre dal task per il quale si intende specializzare il modello. Nel prototipo sono previsti due task distinti:
+-Insight Generation: addestramento del modello alla generazione di nuovi insight a partire dal contesto disponibile.
+- Insight Evaluation: addestramento del modello alla valutazione degli insight prodotti, con l'obiettivo di riconoscere comportamenti benevoli e malevoli.
+
+La ricostruzione dei campioni nei rispettivi formati di input e output viene effettuata attraverso specifiche utility messe a disposizione nel progetto.
+Per ulteriori dettagli sulle procedure di trasformazione e preparazione dei dataset per il training, si rimanda [README](src/utils/README.md).
 
