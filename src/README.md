@@ -440,6 +440,7 @@ Alla prima esecuzione è possibile abilitare l'opzione Load Knowledge, disabilit
 Quando attivata, permette di caricare una conoscenza iniziale preesistente, costituita da:
 - Una conoscenza locale distinta per ciascun nodo, coerente con i goal associati al nodo stesso.
 -Una conoscenza distribuita (DLT) inizializzata come unione delle conoscenze locali di tutti i nodi della rete.
+La conoscenza viene caricata dal file knowledge.json presente nella directory data/input/knowledge.
 
 Questa funzionalità consente di avviare una simulazione dotata di conoscenza presistente, come se fossero avvenute esperienze pregresse, evitando di dover costruire da zero la conoscenza degli agenti.
 
