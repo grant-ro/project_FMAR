@@ -36,11 +36,12 @@ FMAR introduce un modello di gestione della rete in cui autonomia locale, ragion
 5.  Validazione collettiva di nuovi comportamenti: quando non è già nota il comportamento ideale per una nuova situazione, l'agente può collaborare con gli agenti limitrofi per valutare il nuovo comportamento, producendo conoscenza validata collettivamente.
 
 ## Le novità che introduce
-| Aspetto |	Architetture come O-RAN	| FMAR
-|Organizzazione	| Componenti distribuiti con ruoli e livelli di controllo definiti |	Agenti autonomi associati a specifiche zone locali
-|Informazioni	|I componenti operano su informazioni e dati resi disponibili attraverso l'architettura	 | Ogni agente possiede una conoscenza specifica della propria zona, oltre alla conoscenza collettiva
-|Gestione delle anomalie |	Algoritmi e applicazioni intelligenti supportano il controllo e l'ottimizzazione |	L'agente cerca prima soluzioni nella conoscenza esistente specifica della propria zona e quella collettiva, e solo laddove necessario genera una nuova soluzione con la propria AI
-|Collaborazione |	Coordinamento attraverso componenti, interfacce e politiche di controllo tra i vari livelli della gerarchia |	Validazione distribuita delle nuove soluzioni attraverso il voto degli agenti vicini
+| Aspetto | Architetture come O-RAN | FMAR |
+|---|---|---|
+| Organizzazione | Componenti distribuiti con ruoli e livelli di controllo definiti | Agenti autonomi associati a specifiche zone locali |
+| Informazioni | I componenti operano su informazioni e dati resi disponibili attraverso l'architettura | Ogni agente possiede una conoscenza specifica della propria zona, oltre alla conoscenza collettiva |
+| Gestione delle anomalie | Algoritmi e applicazioni intelligenti supportano il controllo e l'ottimizzazione | L'agente cerca prima soluzioni nella conoscenza esistente specifica della propria zona e in quella collettiva, e solo laddove necessario genera una nuova soluzione con la propria AI |
+| Collaborazione | Coordinamento attraverso componenti, interfacce e politiche di controllo tra i vari livelli della gerarchia | Validazione distribuita delle nuove soluzioni attraverso il voto degli agenti vicini |
 
 ## Obiettivi del progetto
 Un obiettivo centrale del progetto è dimostrare la capacità di realizzare un ciclo di rilevamento e remediation delle anomalie con tempi di risposta inferiori a 20 millisecondi, attraverso l'esecuzione del ragionamento direttamente all'Edge e il recupero tempestivo di comportamenti già disponibili nella conoscenza federata. La generazione e la validazione collettiva di nuovi comportamenti costituiscono invece un processo di evoluzione e consolidazione della conoscenza che si integra pienamente con le esigenze di tempestività e continuità operativa.
@@ -107,7 +108,7 @@ wsl --set-default Ubuntu-FMAR
 Ciò significa che Windows avvierà questa distribuzione, quando esegui semplicemente wsl in powershell,
 o ancora più rapidamente, quando apri WSL dal menu Start di Windows.
 
-Se non si vuole impostare Ubuntu-FMar come distribuzione predefinita, per avviare e accedere a questa distribuzione bisogna eseguire: 
+Se non si vuole impostare Ubuntu-FMAR come distribuzione predefinita, per avviare e accedere a questa distribuzione bisogna eseguire: 
 ```powershell
 wsl -d Ubuntu-FMAR
 ```
