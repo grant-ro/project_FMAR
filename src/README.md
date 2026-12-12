@@ -1,5 +1,5 @@
 # FMAR —  Federated Multi-Agent Reasoning
-**Tecnologie utilizzate:** HTML, CSS, Javascript
+**Tecnologie utilizzate:** Python, HTML, CSS, Javascript
 ---
 
 # Indice
