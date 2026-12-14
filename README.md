@@ -322,7 +322,7 @@ sudo systemctl edit ollama
 Bisogna quindi inserire nell'editor:
 ```text
 [Service]
-Environment="OLLAMA_MODELS=/workspace/project/models"
+Environment="OLLAMA_MODELS=/workspace/project_FMAR/models"
 ```
 
 NOTA: 
