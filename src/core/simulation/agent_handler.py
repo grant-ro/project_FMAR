@@ -43,8 +43,7 @@ _DQN_CONFIG ={
     "throughput-oriented":"throughput-oriented.pth",
     "create-congestion": "create-congestion.pth"
 }
-
-LINK_IDS = [0, 1, 2, 3] #dipende dal fatto che l'agente è addestrato su un'incrocio a quattro vie
+LINK_IDS = ["N", "E", "S", "O"] #dipende dal fatto che l'agente è addestrato su un'incrocio a quattro vie
 _DQN_AGENT:None
 
 def load_dqn_agent(model_name):
