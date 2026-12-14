@@ -529,18 +529,17 @@
         </section>
 
         <section class="panel">
-          <!--PANNELLO LONG SIMULATION-->
+          <!--PANNELLO KNOWLEDGE_GENERATION-->
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">Long Simulation</h2>
-              <p class="panel-desc">Esecuzione lunga con comando di arresto.</p>
+              <h2 class="panel-title">Knowledge Generation</h2>
+              <p class="panel-desc">Generazione di conoscenza base.</p>
             </div>
           </div>
 
           <div class="panel-body">
             <div class="hint">
-              Avvia una simulazione lunga oppure richiedine l'arresto.
-              Lo stato di esecuzione sarà collegato agli eventi di monitoraggio quando verranno implementati nel backend.
+              Avvia la generazione di una conoscenza base oppure richiedine l'arresto.
             </div>
 
             <div class="button-row">
@@ -1415,15 +1414,15 @@
     }
   });
 
-  /* LONG SIMULATION - START */
+  /* KNOWLEDGE GENERATION - START */
   $("longStart").addEventListener("click", async () => {
     $("longStart").disabled = true;
 
     try {
       const result = await socket.timeout(15000)
-        .emitWithAck("start_long_simulation");
+        .emitWithAck("start_knowledge_generation");
 
-      showCommandResult("longFeedback", result, "Long Simulation");
+      showCommandResult("longFeedback", result, "Knowledge Generation ");
 
     } catch (err) {
       feedback(
@@ -1432,22 +1431,22 @@
         "error"
       );
 
-      addLog("Timeout o errore durante start_long_simulation.", "error");
+      addLog("Timeout o errore durante start_knowledge_generation.", "error");
 
     } finally {
       $("longStart").disabled = false;
     }
   });
 
-  /* LONG SIMULATION - STOP */
+  /* KNOWLEDGE GENERATION - STOP */
   $("longStop").addEventListener("click", async () => {
     $("longStop").disabled = true;
 
     try {
       const result = await socket.timeout(15000)
-        .emitWithAck("stop_long_simulation");
+        .emitWithAck("stop_knowledge_generation");
 
-      showCommandResult("longFeedback", result, "Stop Long Simulation");
+      showCommandResult("longFeedback", result, "Stop Knowledge Generation ");
 
     } catch (err) {
       feedback(
@@ -1456,7 +1455,7 @@
         "error"
       );
 
-      addLog("Timeout o errore durante stop_long_simulation.", "error");
+      addLog("Timeout o errore durante stop_knowledge_generation.", "error");
 
     } finally {
       $("longStop").disabled = false;
@@ -1562,6 +1561,13 @@
       `Errore Socket.IO: ${err.message || "connessione non riuscita"}`,
       "error"
     );
+  });
+
+  socket.on("server_log", data => {
+    const message = data?.message ?? "Messaggio ricevuto";
+    const level = data?.level ?? "info";
+
+    addLog(`[BACKEND] ${message}`, level);
   });
 
   socket.on("topology_updated", data => {

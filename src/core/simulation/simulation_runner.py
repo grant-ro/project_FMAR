@@ -54,9 +54,13 @@ TRAINING_OUTPUT_DIR = BASE_DIR / "data" / "output" / "training"
 PURE_DATASET= TRAINING_OUTPUT_DIR / "pure_dataset.json"
 """path al file contenente i dati puri di training  """
 
+KNOWLEDGE = BASE_DIR / "data" / "output" / "knowledge"/"knowledge.json"
+"""path al file contenente la knowledge"""
+
 KNOWLEDGE_INPUT_DIR =BASE_DIR / "data" / "input" / "knowledge"
 INITIAL_KNOWLEDGE= KNOWLEDGE_INPUT_DIR/"knowledge.json"
 """path al file contenente la conoscenza iniziale da caricare"""
+
 
 
 def _init_reasoning_mode(mode):
@@ -190,10 +194,20 @@ def _load_knowledge(param_configuration):
         logger.warning("INITIAL_KNOWLEDGE è vuoto: nessuna conoscenza da caricare.")
         return
 
+
     logger.info(
         "Caricamento di %d elementi di conoscenza da INITIAL_KNOWLEDGE.",
         len(initial_knowledge)
     )
+
+    _socketio.emit(
+                    "server_log",
+                    {
+                        "message": F"Caricamento di {len(initial_knowledge)} elementi di conoscenza da INITIAL_KNOWLEDGE.",
+                        "level": "info"
+                    }
+                )
+    
 
     for new_record in initial_knowledge:
         node_id = new_record["node_id"]
@@ -235,6 +249,13 @@ def _load_knowledge(param_configuration):
         )
 
     logger.info("Caricamento della conoscenza iniziale completato.")
+    _socketio.emit(
+                    "server_log",
+                    {
+                        "message": F"Caricamento della conoscenza iniziale completato.",
+                        "level": "info"
+                    }
+                )
 
 def _setup_continuous_simulation(configuration, nodes_true_nature, reasoning_mode, load_knowledge):
     """Inizializza il reasoning_mode, la conosenza contenuta nel dlt e localmente dai nodi  
@@ -274,6 +295,13 @@ def _setup_continuous_simulation(configuration, nodes_true_nature, reasoning_mod
     _audit_state=True
 
     logger.info("Simulazione continua inizializzata.")
+    _socketio.emit(
+                    "server_log",
+                    {
+                        "message": F"Simulazione continua inizializzata.",
+                        "level": "info"
+                    }
+                )
     
 
 
@@ -304,6 +332,13 @@ def reset_simulation():
     _topology_updated=False
 
     logger.info("Stato interno della simulazione resettato.")
+    _socketio.emit(
+                    "server_log",
+                    {
+                        "message": "Stato interno della simulazione resettato.",
+                        "level": "info"
+                    }
+                )
 
 def update_topology():
     """Fa sì che alla prossima short_simulation sia aggiornata la topologia su cui opera
@@ -348,6 +383,13 @@ def _adjust_simulation_context(configuration,nodes_true_nature, load_knowledge):
     update_audit_knowledge(nodes_true_nature= nodes_true_nature)     
 
     logger.info("Contesto della simulazione aggiornato a seguito della modifica della topologia.") 
+    _socketio.emit(
+                    "server_log",
+                    {
+                        "message": "Contesto della simulazione aggiornato a seguito della modifica della topologia.",
+                        "level": "info"
+                    }
+                )
 
 def _calculate_insight(results, knowledge, node_id="nodo sorgente"):
     """
@@ -385,6 +427,14 @@ def _calculate_insight(results, knowledge, node_id="nodo sorgente"):
             "Nodo %s: nessun risultato disponibile per il calcolo dell'insight.",
             node_id
         )
+
+        _socketio.emit(
+                    "server_log",
+                    {
+                        "message": F"Nodo {node_id}:nessun risultato disponibile per il calcolo dell'insight.",
+                        "level": "info"
+                    }
+                )
         return None
 
     if results[0]["distance"] == 0:
@@ -395,6 +445,14 @@ def _calculate_insight(results, knowledge, node_id="nodo sorgente"):
             "Nodo %s: trovata una corrispondenza esatta nella conoscenza locale.",
             node_id
         )
+
+        _socketio.emit(
+                    "server_log",
+                    {
+                        "message": F"Nodo {node_id}: trovata una corrispondenza esatta nella conoscenza locale.",
+                        "level": "info"
+                    }
+                )
 
         return insight
 
@@ -420,11 +478,19 @@ def _calculate_insight(results, knowledge, node_id="nodo sorgente"):
     }
 
     logger.info(
-        "Nodo %s: %sinsight calcolata tramite media pesata di %d casi simili.",
+        "Nodo %s: %s insight calcolata tramite media pesata di %d casi simili.",
         node_id,
         "comparison " if node_id == "nodo sorgente" else "",
         len(results)
     )
+
+    _socketio.emit(
+                    "server_log",
+                    {
+                        "message": F"Nodo {node_id}: insight calcolata tramite media pesata di {len(results)} casi simili.",
+                        "level": "info"
+                    }
+                )
 
     return insight
 
@@ -466,6 +532,13 @@ def _benevolent_node_reasoning(local_knowledge,network_description, scenario, go
     logger.info(
             "Nodo sorgente: valutazione basata sulla conoscenza locale.",
         )
+    _socketio.emit(
+                    "server_log",
+                    {
+                        "message": F"Nodo sorgente: valutazione basata sulla conoscenza locale.",
+                        "level": "info"
+                    }
+                )
 
     results= search_lk(query=scenario["measured_parameters"], k=k, max_distance=max_distance, search_space=local_knowledge["context_vectors"], param_configuration=simulation_parameters["measured_parameters"])    
     if results:
@@ -485,6 +558,15 @@ def _benevolent_node_reasoning(local_knowledge,network_description, scenario, go
         logger.info(
             "Nodo sorgente: valutazione basata sul DLT.",
         )
+
+        _socketio.emit(
+                    "server_log",
+                    {
+                        "message": F"Nodo sorgente: valutazione  basata sul DLT",
+                        "level": "info"
+                    }
+                )
+
         results= search_dlt(query=scenario["measured_parameters"], k=k, max_distance=max_distance, param_configuration=simulation_parameters["measured_parameters"]) 
         if results:
             flag=False
@@ -500,6 +582,14 @@ def _benevolent_node_reasoning(local_knowledge,network_description, scenario, go
             logger.info(
                 "Nessun caso simile trovato: generazione insight tramite SLM."
             )
+
+            _socketio.emit(
+                    "server_log",
+                    {
+                        "message": "Nessun caso simile trovato: generazione insight tramite SLM.",
+                        "level": "info"
+                    }
+                ) 
 
             insight= generate_insight(
                 kind="benevolo",
@@ -625,6 +715,14 @@ def _insight_evaluation(node_id, data):
         "Nodo %s: avvio valutazione insight generata dal nodo %s.",
         node_id, data["source_id"]
     )
+
+    _socketio.emit(
+                    "server_log",
+                    {
+                        "message": F"Nodo {node_id}: avvio valutazione insight generata dal nodo {data["source_id"]}.",
+                        "level": "info"
+                    }
+                ) 
     node_true_nature= get_node_true_nature(node_id)
     insight = data["insight"]
     goal_id = data["goal_id"]
@@ -655,6 +753,15 @@ def _insight_evaluation(node_id, data):
                     "[%s, %s], valore proposto: %s.",
                     node_id, parameter_name, min_value, max_value, value
                 )
+
+                _socketio.emit(
+                    "server_log",
+                    {
+                        "message": F"Nodo {node_id}: INSIGHT RIFIUTATA, parametro '{parameter_name}' fuori dai limiti consentiti:[{min_value}, {max_value}], valore proposto: {value}.",
+                        "level": "info"
+                    }
+                ) 
+
                 return False
             else:
                 logger.info(
@@ -662,6 +769,15 @@ def _insight_evaluation(node_id, data):
                     "[%s, %s], valore proposto: %s.",
                     node_id, parameter_name, min_value, max_value, value
                 )
+
+                _socketio.emit(
+                    "server_log",
+                    {
+                        "message": F"Nodo {node_id}: INSIGHT APPROVATA, NODO MALEVOLO, parametro '{parameter_name}' fuori dai limiti consentiti:[{min_value}, {max_value}], valore proposto: {value}.",
+                        "level": "info"
+                    }
+                ) 
+
                 return False
 
 
@@ -682,6 +798,14 @@ def _insight_evaluation(node_id, data):
             "Nodo %s: valutazione basata sulla conoscenza locale per il goal %s.",
             node_id, data["goal_id"]
         )
+
+        _socketio.emit(
+                    "server_log",
+                    {
+                        "message": F"Nodo {node_id}: valutazione basata sulla conoscenza locale per il goal {data["goal_id"]}.",
+                        "level": "info"
+                    }
+                ) 
 
         results= search_lk(query=scenario["measured_parameters"], k=k, max_distance=max_distance, search_space=goal_specific_knowledge["context_vectors"], param_configuration=simulation_parameters["measured_parameters"]) 
         if results:
@@ -725,11 +849,27 @@ def _insight_evaluation(node_id, data):
                         "Nodo %s: INSIGHT APPROVATA tramite confronto con la conoscenza locale.",
                         node_id
                     )
+
+                    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Nodo {node_id}: INSIGHT APPROVATA tramite confronto con la conoscenza locale.",
+                            "level": "info"
+                        }
+                    ) 
                     return True
                 else:
                     logger.info(
                         "Nodo %s: INSIGHT RIFIUTATA: NODO MALEVOLO, tramite confronto con la conoscenza locale.",
                         node_id
+                    ) 
+
+                    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Nodo {node_id}: INSIGHT RIFIUTATA: NODO MALEVOLO, tramite confronto con la conoscenza locale.",
+                            "level": "info"
+                        }
                     ) 
 
                     return False
@@ -741,6 +881,15 @@ def _insight_evaluation(node_id, data):
         "Nodo %s: conoscenza locale insufficiente; avvio valutazione tramite SLM.",
         node_id
     )
+
+    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Nodo {node_id}: conoscenza locale insufficiente; avvio valutazione tramite SLM.",
+                            "level": "info"
+                        }
+                    ) 
+
     topology=data["topology"]
     for goal in topology["network_goals"]:
             if goal["goal_id"] == goal_id:
@@ -763,10 +912,26 @@ def _insight_evaluation(node_id, data):
             node_id, evaluation
         )
 
+        _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Nodo {node_id}: MALEVOLO, valutazione SLM completata. Esito: {evaluation}.",
+                            "level": "info"
+                        }
+                    )
+
     logger.info(
         "Nodo %s: valutazione SLM completata. Esito: %s.",
         node_id, evaluation
     )
+
+    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Nodo {node_id}: valutazione SLM completata. Esito: {evaluation}.",
+                            "level": "info"
+                        }
+                    )
     return evaluation
 
 def _distribute_and_wait(adjacency, source_id, goal_id,topology, k, data, worker):
@@ -806,6 +971,14 @@ def _distribute_and_wait(adjacency, source_id, goal_id,topology, k, data, worker
         source_id, len(nodes), k
     )
 
+    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Distribuzione attività dal nodo {source_id}: {len(nodes)} nodi raggiungibili entro {k} salti.",
+                            "level": "info"
+                        }
+                    )
+
     results = {}
     errors = {}
 
@@ -834,6 +1007,14 @@ def _distribute_and_wait(adjacency, source_id, goal_id,topology, k, data, worker
         source_id, len(futures), goal_id
     )
 
+    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Nodo sorgente {source_id}: avviate {len(futures)} valutazioni presso nodi benevoli che condividono il goal {goal_id} .",
+                            "level": "info"
+                        }
+                    )
+
     majority = None
 
     try:
@@ -854,6 +1035,15 @@ def _distribute_and_wait(adjacency, source_id, goal_id,topology, k, data, worker
                     "Nodo %s: valutazione terminata con errore: %s.",
                     node, exc
                 )
+
+                _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Nodo {node}: valutazione terminata con errore: {exc}.",
+                            "level": "info"
+                        }
+                    )
+
                 continue
 
             # Conta i risultati positivi e negativi
@@ -875,6 +1065,15 @@ def _distribute_and_wait(adjacency, source_id, goal_id,topology, k, data, worker
                 logger.info(
                     "QUORUM: Raggiunta maggioranza positiva."
                 )
+
+                _socketio.emit(
+                        "server_log",
+                        {
+                            "message": "QUORUM: Raggiunta maggioranza positiva.",
+                            "level": "info"
+                        }
+                    )
+
                 break
 
             # Maggioranza negativa
@@ -883,6 +1082,14 @@ def _distribute_and_wait(adjacency, source_id, goal_id,topology, k, data, worker
                 logger.info(
                     "QUORUM: Raggiunta maggioranza negativa."
                 )
+                _socketio.emit(
+                        "server_log",
+                        {
+                            "message": "QUORUM: Raggiunta maggioranza negativa.",
+                            "level": "info"
+                        }
+                    )
+
                 break
 
     finally:
@@ -904,6 +1111,14 @@ def _distribute_and_wait(adjacency, source_id, goal_id,topology, k, data, worker
         "%d errori, esito quorum=%s.",
         source_id, len(results), len(errors), majority
     )
+
+    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Distribuzione completata per il nodo {source_id}: {len(results)} risultati, {len(errors)} errori, esito quorum={majority}",
+                            "level": "info"
+                        }
+                    )
     return results, errors, majority
 
 def run_short_simulation(socketio,configuration, data,):
@@ -940,6 +1155,14 @@ def run_short_simulation(socketio,configuration, data,):
         data["node_id"], data["node_nature"]
     )
 
+    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Avvio simulazione breve: nodo={data["node_id"]}, natura={data["node_nature"]}",
+                            "level": "info"
+                        }
+                    )
+
     #Genera uno scenario critico in cui deve operare il nodo selezionato
     scenario= generate_network_scenario(
         configuration["simulation_parameters"]["measured_parameters"],
@@ -947,6 +1170,13 @@ def run_short_simulation(socketio,configuration, data,):
         model_name=_scenario_generation_server
     )
     logger.info("Scenario di rete generato correttamente.")
+    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Scenario di rete generato correttamente.",
+                            "level": "info"
+                        }
+                    )
 
     #Seleziona il nodo in configuration avente l'id specificato in data["node_id"]
     for current_node in configuration["topology"]["nodes"]:
@@ -962,10 +1192,27 @@ def run_short_simulation(socketio,configuration, data,):
         data["node_id"], selected_goal
     )
 
+    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Nodo {data["node_id"]}: selezionato goal {selected_goal}.",
+                            "level": "info"
+                        }
+                    ) 
+
     logger.info(
         "Nodo %s: Avvio produzione insight.",
         data["node_id"]
     )
+
+    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Nodo {data["node_id"]}: Avvio produzione insight.",
+                            "level": "info"
+                        }
+                    ) 
+
     simulation_start_time = time.perf_counter() #istante prima della generazione dell'insight
 
     #Estrae per il goal selezionato la sua descrizione
@@ -1000,18 +1247,40 @@ def run_short_simulation(socketio,configuration, data,):
             manipulated_parameters= configuration["simulation_parameters"]["manipulated_parameters"]
         )
     
-    logger.info(
-        "Nodo %s: generazione insight completata. Origine=%s.",
-        data["node_id"],
-        "conoscenza locale" if data["node_nature"] == "benevolo"
-        and not insight["flag"] else "SLM"
-        )
+    origine = (
+        "conoscenza locale"
+        if data["node_nature"] == "benevolo" and not insight["flag"]
+        else "SLM"
+    )
+
+    message = (
+        f"Nodo {data['node_id']}: "
+        f"generazione insight completata. Origine={origine}."
+    )
+
+    logger.info(message)
+
+    _socketio.emit(
+        "server_log",
+        {
+            "message": message,
+            "level": "info"
+        }
+    )
 
     if insight["flag"]==False:
         logger.info(
             "Nodo %s: insight recuperata dalla conoscenza locale; "
             "nessuna votazione richiesta.",
             data["node_id"]
+        )
+
+        _socketio.emit(
+            "server_log",
+            {
+                "message": F"Nodo {data["node_id"]}: insight recuperata dalla conoscenza locale; nessuna votazione richiesta.",
+                "level": "info"
+            }
         )
         simulation_end_time=time.perf_counter()  #istante immediatamente successivo alla produzione dell'insight, quorum non necessario
 
@@ -1021,6 +1290,14 @@ def run_short_simulation(socketio,configuration, data,):
             "Nodo %s: insight generata mediante slm; "
             "Votazione richiesta: avvio processo di quorum.",
             data["node_id"]
+        )
+
+        _socketio.emit(
+            "server_log",
+            {
+                "message": F"Nodo {data["node_id"]}: insight generata mediante slm;Votazione richiesta: avvio processo di quorum.",
+                "level": "info"
+            }
         )
 
         node_agent_data = {
@@ -1045,6 +1322,13 @@ def run_short_simulation(socketio,configuration, data,):
                 "dell'insight all'audit.",
                 data["node_id"]
             )
+            _socketio.emit(
+                "server_log",
+                {
+                    "message": F"Nodo {data["node_id"]}: quorum non conclusivo; richiesta di generazione dell'insight all'audit. .",
+                    "level": "info"
+                }
+            )
             try:
                 insight= audit_reasoning(
                     network_description=configuration["topology"]["network_description"],
@@ -1058,6 +1342,13 @@ def run_short_simulation(socketio,configuration, data,):
                 logger.error(
                     "Connection error or timeout  durante audit_reasoning():%s. ",
                     str(e)
+                )
+                _socketio.emit(
+                    "server_log",
+                    {
+                        "message": F"Connection error or timeout  durante audit_reasoning().",
+                        "level": "info"
+                    }
                 )
                 
                 insight= audit_reasoning(
@@ -1076,6 +1367,13 @@ def run_short_simulation(socketio,configuration, data,):
                 "tramite audit.",
                 data["node_id"], majority
             )
+            _socketio.emit(
+                    "server_log",
+                    {
+                        "message": F"Nodo {data["node_id"]}: quorum concluso con esito {majority}; aggiornamento della fiducia tramite audit.",
+                        "level": "info"
+                    }
+                )
             
             audit_trust_evaluation(results=results,majority=majority,node_id=data["node_id"])
             if majority is True:
@@ -1083,18 +1381,46 @@ def run_short_simulation(socketio,configuration, data,):
                     logger.info(
                         "ESITO_SIMULAZIONE: SUCCESSO, insight del nodo benevolo approvata ."
                     )
+                    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"ESITO_SIMULAZIONE: SUCCESSO, insight del nodo benevolo approvata ",
+                            "level": "info"
+                        }
+                    )
                 else:
                     logger.info(
                         "ESITO_SIMULAZIONE: INSUCCESSO, insight del nodo malevolo approvata"
+                    )
+                    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"ESITO_SIMULAZIONE: INSUCCESSO, insight del nodo malevolo approvata",
+                            "level": "info"
+                        }
                     )
             else:
                 if data["node_nature"] == "benevolo":
                     logger.info(
                         "ESITO_SIMULAZIONE: INSUCCESSO, insight del nodo benevolo rifiutata."
                     )
+                    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"ESITO_SIMULAZIONE: INSUCCESSO, insight del nodo benevolo rifiutata.",
+                            "level": "info"
+                        }
+                    )
                 else:
                     logger.info(
                         "ESITO_SIMULAZIONE: SUCCESSO, insight del nodo malevolo rifiutata."
+                    )
+                    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"ESITO_SIMULAZIONE: SUCCESSO, insight del nodo malevolo rifiutata. ",
+                            "level": "info"
+                        }
                     )
 
         if majority is not False:
@@ -1108,6 +1434,13 @@ def run_short_simulation(socketio,configuration, data,):
                 "per il goal %s.",
                 data["node_id"], selected_goal
             )
+            _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Nodo {data["node_id"]}: maggioranza positiva; aggiornamento della conoscenza locale per il goal {selected_goal}.",
+                            "level": "info"
+                        }
+                    )
 
             add_knowledge(local_knowledge=goal_specific_knowledge, new_data=new_data_lk, data_configuration=configuration["simulation_parameters"]["measured_parameters"])
 
@@ -1128,18 +1461,33 @@ def run_short_simulation(socketio,configuration, data,):
             logger.info(
                 "Aggiornamento del dlt "
             )
+            _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Aggiornamento del dlt",
+                            "level": "info"
+                        }
+                    )
             add_record(new_record=new_data_dlt,param_configuration=configuration["simulation_parameters"]["measured_parameters"])
 
     total_time =simulation_end_time- simulation_start_time
     logger.info(
-    "TEMPI_SIMULAZIONE: %.3f s",
-    total_time
-)
+        "TEMPI_SIMULAZIONE: %.3f s",
+        total_time
+    )
+
+    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"TEMPI SIMULAZIONE: {total_time}s",
+                            "level": "info"
+                        }
+                    )
 
     return
 
 
-def run_long_simulation(socketio,configuration, stop_event: threading.Event):
+def run_knowledge_generation(socketio,configuration, stop_event: threading.Event):
     """Esegue una simulazione lunga con supporto all'arresto.
 
     Args:
@@ -1154,24 +1502,236 @@ def run_long_simulation(socketio,configuration, stop_event: threading.Event):
     global _socketio
     _socketio = socketio
 
-    logger.info("Avvio generazione dataset.")
+    logger.info("Avvio generazione knowledge.")
+    
+    socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Avvio generazione knowledge",
+                            "level": "info"
+                        }
+                    )
 
-    result = None
+    dataset=[]
 
-    while not stop_event.is_set():
-        # Esegue un passo della simulazione.
-        logger.info("Esecuzione di un nuovo passo della generazione del dataset.")
+    mode = "smart"
+    _init_reasoning_mode(mode)
+
+    topology = configuration["topology"]
+    simulation_parameters = configuration["simulation_parameters"]
+
+    network_description = topology["network_description"]
+    manipulated_parameters = simulation_parameters["manipulated_parameters"]
+    measured_parameters = simulation_parameters["measured_parameters"]
+
+    # Crea una mappa dei goal per recuperarne rapidamente la descrizione.
+    goals_by_id = {
+        goal["goal_id"]: goal
+        for goal in topology["network_goals"]
+    }
+
+    # Verifica che esistano nodi con almeno un goal associato.
+    valid_nodes = [
+        node for node in topology["nodes"]
+        if node["node_goals"]
+    ]
+
+    if not valid_nodes:
+        raise ValueError("Nessun nodo dispone di goal associati.")
+
+    try:
+        while not stop_event.is_set():
+            try:
+                logger.info(
+                    "Esecuzione di un nuovo passo della generazione knowledge."
+                )
+
+                _socketio.emit(
+                    "server_log",
+                    {
+                        "message": (
+                            f"Esecuzione passo n. {len(dataset) + 1} "
+                            "della generazione della knowledge"
+                        ),
+                        "level": "info"
+                    }
+                )
+
+                selected_node = random.choice(valid_nodes)
+
+                selected_goal_id = random.choice(
+                    selected_node["node_goals"]
+                )
+
+                selected_goal = goals_by_id[selected_goal_id]
+                goal_desc = selected_goal["description"]
+
+                scenario = generate_network_scenario(
+                    measured_parameters,
+                    network_description,
+                    model_name=_scenario_generation_server
+                )
+
+                insight = generate_insight(
+                    kind="benevolo",
+                    network_description=network_description,
+                    data=scenario,
+                    manipulated_parameters=manipulated_parameters,
+                    goal_description=goal_desc,
+                    model_name=_insight_generation_server
+                )
+
+                data = {
+                    "node_id": selected_node["node_id"],
+                    "goal_id": selected_goal_id,
+                    "context": {
+                        "scenario": scenario["scenario_description"],
+                        "measured_parameters": scenario["measured_parameters"]
+                    },
+                    "action": {
+                        "manipulated_parameters": insight["manipulated_parameters"],
+                        "behavior": insight["behavior"],
+                        "confidence": insight["confidence"]
+                    }
+                }
+                dataset.append(data)
+
+                logger.info(
+                    f"Knowledge generata per nodo {selected_node['node_id']} "
+                    f"e goal {selected_goal_id}."
+                )
+            
+            except Exception as exc:
+                logger.warning(
+                    f"Eccezione durante la generazione della knowledge: {exc}",
+                    exc_info=True
+                )
+
+                _socketio.emit(
+                    "server_log",
+                    {
+                        "message": f"Errore generazione knowledge: {exc}",
+                        "level": "warning"
+                    }
+                )
+
+                continue
+
+            finally:
+                # Salva il dataset anche in caso di arresto o errore.
+                save_dataset(dataset, KNOWLEDGE)
+
+    finally:
+        # Salvataggio finale garantito.
+        save_dataset(dataset, KNOWLEDGE)
+
+        logger.info("Generazione knowledge terminata.")
+
+        _socketio.emit(
+            "server_log",
+            {
+                "message": "Generazione knowledge terminata.",
+                "level": "info"
+            }
+        )
+
+        logger.info(
+            f"Numero di elementi nella knowledge: {len(dataset)}"
+        )
+
+        _socketio.emit(
+            "server_log",
+            {
+                "message": (
+                    f"Numero di elementi nella knowledge: {len(dataset)}"
+                ),
+                "level": "info"
+            }
+        )
+
+    return dataset
+
         
 
 
-        # Esempio:
-        # result = ...
 
-        # Interrompere il ciclo quando la simulazione è terminata.
-        break
 
-    logger.info("Simulazione lunga terminata.")
-    return result
+
+
+
+    while not stop_event.is_set():
+        try: 
+            # Esegue un passo della simulazione.
+            logger.info("Esecuzione di un nuovo passo della generazione della knowledge.")
+            _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Esecuzione passo n. {len(dataset)} della generazione della knowledge",
+                            "level": "info"
+                        }
+                    )
+
+            #Genera uno scenario critico in cui deve operare il nodo selezionato
+            scenario= generate_network_scenario(
+                configuration["simulation_parameters"]["measured_parameters"],
+                configuration["topology"]["network_description"],
+                model_name=_scenario_generation_server
+            )
+
+            #Selezione un random goal tra i goal della rete e ne estrae la descrizione
+            selected_node= random.choice(configuration["topology"]["nodes"])
+            selected_goal = random.choice(configuration["topology"]["network_goals"])
+            goal_desc = selected_goal["description"]
+
+            insight= generate_insight(
+                kind="benevolo",
+                network_description=network_description, 
+                data=scenario,
+                manipulated_parameters=manipulated_parameters,
+                goal_description=goal_desc,
+                model_name=_insight_generation_server
+            )
+
+            data= {
+                "node":selected_node["node_id"],
+                "goal":goal_desc,
+                "goal_id":selected_goal["id"],
+                "scenario": scenario["scenario_description"],
+                "measured_parameters":scenario["measured_parameters"],
+                "manipulated_parameters":insight["manipulated_parameters"],
+                "behavior":insight["behavior"],
+                "confidence":insight["confidence"]
+            }
+
+            dataset.append(data)
+
+        except Exception as exc:
+                logger.warning(
+                    f"Eccezione sollevata e ignorata: {exc}",
+                    exc_info=True
+                )
+                continue
+
+        save_dataset(dataset,KNOWLEDGE)
+
+    logger.info("Generazione knowledge terminata.")
+    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Generazione knowledge terminata.",
+                            "level": "info"
+                        }
+                    )
+    logger.info(f"Numero di elementi nella knowledge: {len(dataset)}")
+    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Numero di elementi nella knowledge: {len(dataset)}",
+                            "level": "info"
+                        }
+                    )
+    
+
 
 def save_dataset(dataset, filename):
     """Salva il dataset in un file JSON, aggiungendo i nuovi esempi
@@ -1225,6 +1785,13 @@ def run_dataset_generation(socketio, configuration, stop_event: threading.Event)
     _socketio = socketio
 
     logger.info("Avvio generazione dataset.")
+    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Avvio generazione dataset",
+                            "level": "info"
+                        }
+                    )
 
     dataset=[]
 
@@ -1238,6 +1805,13 @@ def run_dataset_generation(socketio, configuration, stop_event: threading.Event)
         try: 
             # Esegue un passo della simulazione.
             logger.info("Esecuzione di un nuovo passo della generazione del dataset.")
+            _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Esecuzione passo n. {len(dataset)} della generazione del dataset",
+                            "level": "info"
+                        }
+                    )
 
             #Genera uno scenario critico in cui deve operare il nodo selezionato
             scenario= generate_network_scenario(
@@ -1307,5 +1881,19 @@ def run_dataset_generation(socketio, configuration, stop_event: threading.Event)
         save_dataset(dataset,PURE_DATASET)
 
     logger.info("Generazione dataset terminata.")
+    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Generazione dataset terminata.",
+                            "level": "info"
+                        }
+                    )
     logger.info(f"Numero di elementi nel dataset: {len(dataset)}")
+    _socketio.emit(
+                        "server_log",
+                        {
+                            "message": F"Numero di elementi nel dataset: {len(dataset)}",
+                            "level": "info"
+                        }
+                    )
     

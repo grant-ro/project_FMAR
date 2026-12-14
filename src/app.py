@@ -21,7 +21,7 @@ from core.operation_coordinator import (
 )
 
 from core.config_watcher import start_config_watcher
-from core.simulation.simulation_runner import run_long_simulation, run_short_simulation, run_dataset_generation
+from core.simulation.simulation_runner import run_knowledge_generation, run_short_simulation, run_dataset_generation
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 LOG_DIR = BASE_DIR / "data" / "output" / "log"
@@ -100,6 +100,16 @@ def handle_connect(auth=None):
         to=request.sid
     )
 
+    # TEST: invia un messaggio direttamente al client che ha richiesto l'avvio
+    socketio.emit(
+        "server_log",
+        {
+            "message": "TEST: richiesta ricevuta dal backend",
+            "level": "info"
+        },
+        to=request.sid
+    )
+
 @socketio.on("disconnect")
 def handle_disconnect(reason=None):
     """Gestisce la sconnessione di un client Socket.IO.
@@ -161,9 +171,9 @@ def handle_reset_simulation():
     }
 
 
-@socketio.on("start_long_simulation")
-def handle_start_long_simulation():
-    """Gestisce la richiesta Socket.IO di avvio di una simulazione lunga.
+@socketio.on("start_knowledge_generation")
+def handle_start_knowledge_generation():
+    """Gestisce la richiesta Socket.IO di avvio di knowledge generation.
 
     Returns:
         dict: Dizionario contenente:
@@ -171,12 +181,12 @@ def handle_start_long_simulation():
             - message (str): Messaggio descrittivo dell'esito.
     """
 
-    logger.info("Richiesta di avvio di una simulazione lunga ricevuta.")
+    logger.info("Richiesta di avvio di una generazione di conoscenza ricevuta.")
 
     ok, message = request_start_simulation(
         socketio=socketio,
         operation_kind="long_simulation",
-        simulation_function=run_long_simulation,
+        simulation_function=run_knowledge_generation,
         supports_stop=True,
     )
 
@@ -185,9 +195,9 @@ def handle_start_long_simulation():
         "message": message,
     }
 
-@socketio.on("stop_long_simulation")
-def handle_stop_long_simulation():
-    """Gestisce la richiesta Socket.IO di stop di una simulazione lunga.
+@socketio.on("stop_knowledge_generation")
+def handle_stop_knowledge_generation():
+    """Gestisce la richiesta Socket.IO di stop di una knowledge_generation.
 
     Returns:
         dict: Dizionario contenente:
@@ -195,7 +205,7 @@ def handle_stop_long_simulation():
             - message (str): Messaggio descrittivo dell'esito.
     """
 
-    logger.info("Richiesta di stop di una simulazione lunga ricevuta.")
+    logger.info("Richiesta di stop di una knowledge generation ricevuta.")
 
     ok, message = request_stop_long_simulation(socketio, operation_kind = "long_simulation")
 
