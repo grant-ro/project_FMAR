@@ -402,7 +402,33 @@ viene distribuito esclusivamente tramite una chiavetta USB,  che contiene un arc
 è tuttavia possibile per l'utente produrre localmente il modello mediante training.
 
 #### Avvio del server
-Una volta copiato il modello nella cartella 'models/' del progetto è sufficiente avviarlo e renderlo disponibile sulla porta `11432`. Dalla directory principale del progetto llama.cpp, eseguire:
+Per prima cosa, posizionarsi nella cartella principale del progetto ed eseguire:
+
+```bash
+git clone https://github.com/ggml-org/llama.cpp.git
+```
+
+Il comando scarica il repository ufficiale di `llama.cpp`, creando una cartella omonima all'interno del progetto.
+Se la cartella `llama.cpp` è già presente, non è necessario eseguire nuovamente il comando.
+
+Entrare nella cartella appena scaricata:
+```bash
+cd llama.cpp
+```
+
+Installare le dipendenze Python:
+```bash
+pip install -r requirements.txt
+```
+
+Successivamente, tornare nella cartella principale del progetto e compilare `llama.cpp`:
+```bash
+cmake -B llama.cpp/build llama.cpp
+cmake --build llama.cpp/build --config Release -j
+```
+Al termine della compilazione saranno disponibili gli eseguibili necessari per utilizzare il modello.
+
+Avendo già copiato il modello nella cartella 'models/' del progetto è sufficiente avviarlo e renderlo disponibile sulla porta `11432`. Dalla directory principale del progetto llama.cpp, eseguire:
 
 ```bash
 ./llama.cpp/build/bin/llama-server \
