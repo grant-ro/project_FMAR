@@ -402,7 +402,7 @@ viene distribuito esclusivamente tramite una chiavetta USB,  che contiene un arc
 è tuttavia possibile per l'utente produrre localmente il modello mediante training.
 
 #### Avvio del server
-Una volta copiato il modello nella cartella 'models/' del progetto è sufficiente avviarlo e rendeerlo disponibile sulla porta `11432`. Dalla directory principale del progetto llama.cpp, eseguire:
+Una volta copiato il modello nella cartella 'models/' del progetto è sufficiente avviarlo e renderlo disponibile sulla porta `11432`. Dalla directory principale del progetto llama.cpp, eseguire:
 
 ```bash
 ./llama.cpp/build/bin/llama-server \
