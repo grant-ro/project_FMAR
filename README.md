@@ -399,6 +399,8 @@ ollama run qwen-rete
 #### Download del modello
 Il modello llama-traffic non è disponibile online o mediante cloning del repository:
 viene distribuito esclusivamente tramite una chiavetta USB,  che contiene un archivio .tar, agli utenti autorizzati del progetto.
+è tuttavia possibile per l'utente produrre localmente il modello mediante training.
+
 #### Avvio del server
 Una volta copiato il modello nella cartella 'models/' del progetto è sufficiente avviarlo e rendeerlo disponibile sulla porta `11432`. Dalla directory principale del progetto llama.cpp, eseguire:
 
@@ -412,10 +414,12 @@ Una volta copiato il modello nella cartella 'models/' del progetto è sufficient
     --parallel 1
 ```
 
-### llama-traffic 
+### DQN models 
 #### Download del modello
 I modelli DQN non sono disponibile online o mediante cloning del repository:
 vengono distribuiti esclusivamente tramite una chiavetta USB,  che contiene un archivio .tar, agli utenti autorizzati del progetto.
+Tuttavia, è possibile per l'utente addestrare localmente i modelli. Per ulteriori informazioni vedere il progetto project_DQN 
+
 #### Avvio del server
 Una volta copiato i modelli nella cartella 'models/' del progetto, non è necessario avviarli manualmente.
 
