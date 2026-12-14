@@ -197,11 +197,6 @@ curl -LsSf https://llama.app/install.sh | sh
 | `-f` | Segnala le risposte HTTP di errore |
 | `sh` | Esegue lo script tramite shell |
 
-Verificare l'installazione:
-```bash
-llama --help
-```
-
 ## 7. Download e configurazione dei modelli AI.
 Il progetto prevede l'utilizzo di diversi modelli AI. Ogni modello presenta caratteristiche differenti in termini di dimensioni, capacità di ragionamento, consumo di memoria e tempi di risposta.
 
@@ -241,7 +236,7 @@ Il formato Q4_K_M consente di ridurre significativamente le dimensioni del model
 #### Avvio del server
 Per avviare il modello su un server locale, disponibile sulla porta `11433`.
 ```bash
-llama-server \
+llama serve \
     -m models/Llama-3.2-1B-Instruct-Q4_K_M.gguf \
     --host 127.0.0.1 \
     --port 11433 \
@@ -279,7 +274,7 @@ hf download bartowski/Meta-Llama-3.1-8B-Instruct-GGUF \
 #### Avvio del server
 Per avviare il modello su un server locale, disponibile sulla porta `11435`.
 ```bash
-llama-server \
+llama serve \
     -m models/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf \
     --host 127.0.0.1 \
     --port 11435 \
