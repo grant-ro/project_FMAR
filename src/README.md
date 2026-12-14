@@ -7,7 +7,7 @@
 - [Struttura del codice sorgente](#Struttura-del-codice-sorgente)
 - [Come funziona FMAR](#Come-funziona-FMAR)
 - [Interfaccia grafica](#Interfaccia-grafica)
-- [Avvio applicazione in funzione della Reasoning Mode](####Avvio-applicazione-in-funzione-della-Reasoning-Mode)
+- [Avvio applicazione in funzione della Reasoning Mode](#Avvio-applicazione-in-funzione-della-Reasoning-Mode)
 
 
 # Struttura del codice sorgente
