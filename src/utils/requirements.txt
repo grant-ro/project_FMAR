@@ -1,0 +1,11 @@
+torch 
+torchvision 
+torchaudio
+transformers 
+datasets 
+peft 
+trl 
+accelerate 
+safetensors 
+sentencepiece 
+huggingface_hub>=0.25,<2.0
