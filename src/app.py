@@ -7,7 +7,7 @@ l'esecuzione dell'applicazione.
 import logging
 from pathlib import Path
 
-from flask import Flask, render_template
+from flask import Flask, render_template,  request
 from flask_socketio import SocketIO
 
 import core.config_loader as config_loader
@@ -73,13 +73,31 @@ def handle_connect(auth=None):
     Notes: Emette un evento ``topology_updated`` contenente la topologia
         attuale della rete, per notificare ai client la configurazione aggiornata.
     """
+
     logger.info("Client Socket.IO connesso.")
 
     configuration = get_configuration_snapshot()
 
+    if not configuration:
+        logger.error("Configurazione non disponibile.")
+        return
+
+    topology = configuration.get("topology")
+
+    if topology is None:
+        logger.error("Topologia non presente nella configurazione.")
+        return
+
+    logger.info(
+        "Invio topologia al client: %d nodi e %d collegamenti",
+        len(topology.get("nodes", [])),
+        len(topology.get("links", []))
+    )
+
     socketio.emit(
         "topology_updated",
-        configuration["topology"],
+        topology,
+        to=request.sid
     )
 
 @socketio.on("disconnect")

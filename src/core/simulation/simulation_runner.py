@@ -47,6 +47,8 @@ _continuous_simulation_started=False
 _topology_updated=False
 """Bool che indica se è stato cambiato il file di configurazione contenente la topologia"""
 
+_socketio=None
+
 BASE_DIR = Path(__file__).resolve().parents[3]
 TRAINING_OUTPUT_DIR = BASE_DIR / "data" / "output" / "training"
 PURE_DATASET= TRAINING_OUTPUT_DIR / "pure_dataset.json"
@@ -904,10 +906,11 @@ def _distribute_and_wait(adjacency, source_id, goal_id,topology, k, data, worker
     )
     return results, errors, majority
 
-def run_short_simulation(configuration, data):
+def run_short_simulation(socketio,configuration, data,):
     """Esegue una simulazione breve.
 
     Args:
+        socketio
         configuration (dict): Configurazione utilizzata dalla simulazione.
         data (dict):  Dati aggiuntivi per eseguire la simulazione. Contiene
              - node_id (str): Identificativo del nodo coinvolto nella simulazione. Deve esistere in configuration
@@ -918,6 +921,9 @@ def run_short_simulation(configuration, data):
             
         Any: Risultato della simulazione.
     """
+    global _socketio
+    _socketio = socketio
+
     global _continuous_simulation_started, _topology_updated
 
     if not _continuous_simulation_started:
@@ -1133,10 +1139,11 @@ def run_short_simulation(configuration, data):
     return
 
 
-def run_long_simulation(configuration, stop_event: threading.Event):
+def run_long_simulation(socketio,configuration, stop_event: threading.Event):
     """Esegue una simulazione lunga con supporto all'arresto.
 
     Args:
+        socketio
         configuration (dict): Configurazione utilizzata dalla simulazione.
         stop_event (threading.Event): Evento utilizzato per richiedere
             l'interruzione della simulazione.
@@ -1144,6 +1151,8 @@ def run_long_simulation(configuration, stop_event: threading.Event):
     Returns:
         Any: Risultato della simulazione.
     """
+    global _socketio
+    _socketio = socketio
 
     logger.info("Avvio generazione dataset.")
 
@@ -1199,10 +1208,11 @@ def save_dataset(dataset, filename):
         json.dump(existing_dataset, file, indent=4, ensure_ascii=False)
 
 
-def run_dataset_generation(configuration, stop_event: threading.Event):
+def run_dataset_generation(socketio, configuration, stop_event: threading.Event):
     """Esegue una simulazione lunga con supporto all'arresto.
 
     Args:
+        socketio
         configuration (dict): Configurazione utilizzata dalla simulazione.
         stop_event (threading.Event): Evento utilizzato per richiedere
             l'interruzione della simulazione.
@@ -1211,6 +1221,8 @@ def run_dataset_generation(configuration, stop_event: threading.Event):
         None
         
     """
+    global _socketio
+    _socketio = socketio
 
     logger.info("Avvio generazione dataset.")
 

@@ -237,10 +237,10 @@ def request_start_simulation(
             #invoca la corretta funzione che esegue la simulazione a seconda del tipo di simulazione richiesta
             if supports_stop:
                 result = simulation_function(
-                    configuration, _stop_event
+                    socketio,configuration, _stop_event
                 )
             else:
-                result = simulation_function(configuration, function_argument)
+                result = simulation_function(socketio, configuration, function_argument)
 
         except Exception as exc:
             logger.exception(
