@@ -197,6 +197,26 @@ curl -LsSf https://llama.app/install.sh | sh
 | `-f` | Segnala le risposte HTTP di errore |
 | `sh` | Esegue lo script tramite shell |
 
+Assicurarsi che la directory di installazione sia inclusa nella variabile d'ambiente `PATH`:
+
+```bash
+export PATH="$HOME/.llama-app:$PATH"
+```
+
+Per rendere permanente la modifica:
+
+```bash
+echo 'export PATH="$HOME/.llama-app:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+Verificare che l'installazione sia avvenuta correttamente:
+
+```bash
+llama --version
+```
+
+
 ## 7. Download e configurazione dei modelli AI.
 Il progetto prevede l'utilizzo di diversi modelli AI. Ogni modello presenta caratteristiche differenti in termini di dimensioni, capacità di ragionamento, consumo di memoria e tempi di risposta.
 
