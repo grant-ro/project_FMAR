@@ -313,6 +313,8 @@ Essa è così composta:
 
 - Short Simulation: permette di eseguire un singolo step della simulazione, a partire dalla generazione di un'anomalia fino alla validazione dell'insight prodotto in risposta. Durante questo processo vengono inoltre aggiornati i trust score di tutti i nodi che hanno partecipato allo step.
 
+- Knowledge Generation: consente di generare una knowledge destinata ad essere conoscenza di base per una short simulation.
+
 - Dataset Generation: consente di generare dataset destinati all'addestramento di un modello SLM, sulla base di uno specifico insieme di parametri.
 
 **NOTA: Aggiornamento dinamico della configurazione**
@@ -618,8 +620,33 @@ Per mantenere la compatibilità con la struttura complessiva del prototipo, anch
 
 In questo modo viene preservata la struttura standard dell'insight, pur evitando di richiedere all'agente DQN la generazione di informazioni descrittive che non risultano necessarie per il suo funzionamento.
 
+## 3. Knowledge Generation
 
-## 3. Dataset Generation 
+Il pannello Knowledge Generation consente di generare una conoscenza iniziale da utilizzare durante la simulazione, attraverso il processo di generazione degli insight basato sul modello di intelligenza artificiale Qwen-Rete.
+La conoscenza prodotta viene salvata nel file `knowledge.json`, all'interno della directory `data/output/knowledge`, e può successivamente essere caricata all'avvio della Short Simulation mediante l'opzione **Load Knowledge**.
+Questa funzionalità permette quindi di predisporre una base di conoscenza iniziale prima dell'avvio della simulazione, evitando di dover costruire interamente la conoscenza degli agenti durante i primi step.
+
+**Procedura di generazione**:
+La generazione della conoscenza richiede la disponibilità del server Qwen-Rete. Prima di procedere, è quindi necessario avviare il server secondo le istruzioni riportate nel README principale.
+Una volta verificata la disponibilità del server, la procedura è la seguente:
+1. Avviare l'applicazione.
+2. Accedere al pannello Knowledge Generation.
+3. Premere il pulsante **Avvia** per iniziare la generazione della conoscenza.
+4. Monitorare l'avanzamento della procedura attraverso il pannello Event Log dell'interfaccia grafica.
+5. Premere il pulsante **Arresta** per interrompere e terminare la generazione.
+
+**Modalità di costruzione della conoscenza**:
+
+La generazione avviene iterativamente, utilizzando le informazioni contenute nella topologia corrente della rete, definita nel file `data/input/config/topology.json` e i parametri di simuazione correnti in `data/input/config/simulation_parameters.json`.
+
+Per ciascuna iterazione vengono eseguite le seguenti operazioni:
+1. **Selezione del nodo**: viene selezionato casualmente un nodo tra quelli presenti nella topologia.
+2. **Selezione del goal**: tra gli obiettivi associati al nodo selezionato viene scelto casualmente un goal.
+3. **Generazione della conoscenza**: Qwen-Rete utilizza le informazioni del nodo e il goal selezionato per generare una conoscenza coerente con l'obiettivo considerato.
+4. **Salvataggio**: la conoscenza generata viene aggiunta al file di output, contribuendo alla costruzione della base di conoscenza complessiva.
+Il processo viene ripeatuto fino all'interruzione manuale mediante il pulsante **Arresta**.
+
+## 4. Dataset Generation 
 Il pannello Dataset Generation consente di generare dataset destinati all'addestramento di modelli SLM mediante adapter LoRA (Low-Rank Adaptation).
 
 Questa funzionalità è stata utilizzata in particolare durante lo sviluppo di Llama-Traffic: attraverso di essa sono stati generati i dataset impiegati per addestrare Llama 3.2 1B e ottenere il relativo adapter LoRA specializzato nel dominio delle reti stradali.
